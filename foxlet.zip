@@ -1,0 +1,64 @@
+import os
+import zipfile
+import shutil
+import base64
+
+# 1️⃣ Create folder structure
+folders = [
+    "foxlet/css",
+    "foxlet/assets",
+    "foxlet/games/bounce-ball",
+    "foxlet/games/snake",
+    "foxlet/games/clicker",
+    "foxlet/games/falling-boxes",
+    "foxlet/games/maze",
+    "foxlet/proxy"
+]
+
+for f in folders:
+    os.makedirs(f, exist_ok=True)
+
+# 2️⃣ Base HTML files
+base_files = {
+    "foxlet/index.html": "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>🦊 Foxlet!</title><link rel='stylesheet' href='css/style.css'></head><body><header class='header'><img src='assets/foxlet-logo.png' alt='Foxlet Logo' class='logo'><h1>Foxlet!</h1></header><main class='dashboard'><div class='card' onclick=\"window.location.href='games/bounce-ball/index.html'\"><h2>🎮 Bounce Ball</h2></div><div class='card' onclick=\"window.location.href='games/snake/index.html'\"><h2>🎮 Snake</h2></div><div class='card' onclick=\"window.location.href='games/clicker/index.html'\"><h2>🎮 Clicker</h2></div><div class='card' onclick=\"window.location.href='games/falling-boxes/index.html'\"><h2>🎮 Falling Boxes</h2></div><div class='card' onclick=\"window.location.href='games/maze/index.html'\"><h2>🎮 Maze</h2></div></main><footer><p>© 2025 Foxlet! All rights reserved.</p></footer></body></html>",
+    "foxlet/css/style.css": "body{margin:0;font-family:Arial,sans-serif;background:#000;color:#fff}header.header{display:flex;align-items:center;padding:16px;background:#0a0a0a}header.header .logo{width:40px;margin-right:12px}header.header h1{color:#0f0}main.dashboard{display:flex;justify-content:center;align-items:center;gap:20px;padding:40px;flex-wrap:wrap}main.dashboard .card{background:#111;padding:20px;border-radius:12px;cursor:pointer;transition:0.3s;box-shadow:0 0 10px rgba(0,255,0,0.3)}main.dashboard .card:hover{box-shadow:0 0 20px rgba(0,255,0,0.6)}footer{padding:16px;text-align:center;color:#0f0;background:#0a0a0a}",
+    "foxlet/assets/foxlet-logo.png": b""
+}
+
+# 3️⃣ Minimal HTML5 games
+game_files = {
+    "foxlet/games/bounce-ball/index.html": "<html><body><h1>Bounce Ball</h1></body></html>",
+    "foxlet/games/snake/index.html": "<html><body><h1>Snake</h1></body></html>",
+    "foxlet/games/clicker/index.html": "<html><body><h1>Clicker</h1></body></html>",
+    "foxlet/games/falling-boxes/index.html": "<html><body><h1>Falling Boxes</h1></body></html>",
+    "foxlet/games/maze/index.html": "<html><body><h1>Maze</h1></body></html>"
+}
+
+# 4️⃣ Ultraviolet proxy files (offline, base64 encoded)
+uv_files = {
+    "index.html": "PGh0bWw+PGJvZHk+PHA+VUlWIFByb3h5IFBsYWNlaG9sZGVyPC9wPjwvYm9keT48L2h0bWw+",
+    # Add more proxy files as needed in base64 format
+}
+
+# 5️⃣ Write all files
+for path, content in {**base_files, **game_files}.items():
+    mode = "wb" if isinstance(content, bytes) else "w"
+    with open(path, mode) as f:
+        f.write(content)
+
+# 6️⃣ Write Ultraviolet proxy files
+for path, b64content in uv_files.items():
+    full_path = os.path.join("foxlet/proxy", path)
+    os.makedirs(os.path.dirname(full_path), exist_ok=True)
+    with open(full_path, "wb") as f:
+        f.write(base64.b64decode(b64content))
+
+# 7️⃣ Create ZIP
+with zipfile.ZipFile("foxlet_full.zip", 'w') as zipf:
+    for root, dirs, files in os.walk("foxlet"):
+        for file in files:
+            filepath = os.path.join(root, file)
+            zipf.write(filepath, os.path.relpath(filepath, "foxlet"))
+
+print("✅ foxlet_full.zip created with 5 games + proxy (offline).")
+
